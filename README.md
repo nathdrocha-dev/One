@@ -96,13 +96,15 @@ The project depends on several Python libraries and system tools:
     slint
     symspellpy
     dotenv
+    google-genai
+    faster-whisper
 
 ## Installation
 ### Prerequisites
 
 Before starting, make sure you have:
 
-  - Python 3.8 or newer installed
+  - Python 3.12 or newer installed
   - A working microphone
   - A compatible audio backend on the operating system
 
