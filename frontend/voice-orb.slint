@@ -6,6 +6,7 @@ export component VoiceOrb inherits Rectangle {
     height: 360px;
     background: transparent;
     callback start_program();
+    in property <bool> ready: false;
     in property <bool> active: true;
 
     // External wine halo
@@ -259,7 +260,9 @@ export component VoiceOrb inherits Rectangle {
     TouchArea {
         mouse-cursor: pointer;
         clicked => {
-            root.start_program();
+            if (root.ready) {
+                root.start_program();
+            }
         }
     }
 }

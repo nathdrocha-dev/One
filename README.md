@@ -90,7 +90,7 @@ The project depends on several Python libraries and system tools:
     gTTS, faster-whisper
     spotipy, google-genai, python-dotenv
     scikit-learn, joblib, symspellpy, dateparser, jellyfish
-    Slint for Python 1.14.1b1
+    huggingface-hub, Slint for Python 1.18.1b1, Piper TTS (piper-tts)
 
 ## Installation
 ### Prerequisites
@@ -99,7 +99,7 @@ Before starting, make sure you have:
 
   - Python 3.12 or newer installed (Slint for Python requires Python 3.12+)
   - A working microphone
-  - A compatible audio backend on the operating system
+  - PortAudio (required by `sounddevice`)
   - FFmpeg (including `ffplay`) on `PATH` for audible responses
 
 ### 1- Clone the project
@@ -134,7 +134,7 @@ Before starting, make sure you have:
    python -m pip check
    ```
 
-`slint==1.14.1b1` is pinned because it is the tested version that compiles the included interface. The Python Slint package is still published as a beta; do not upgrade it without rechecking compilation. `webrtcvad-wheels` supplies the `webrtcvad` import through prebuilt Windows and Linux wheels, so Visual Studio C++ Build Tools are not required for this dependency.
+`slint==1.18.1b1` is pinned because it compiles the included interface. The Python Slint package is still published as a beta; do not upgrade it without rechecking compilation. `webrtcvad-wheels` supplies the `webrtcvad` import through prebuilt Windows and Linux wheels, so Visual Studio C++ Build Tools are not required for this dependency.
 
 The `click<8.2` constraint matches the version range required by the currently declared gTTS release.
 ### 4- Configure environment variables

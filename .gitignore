@@ -9,5 +9,5 @@ env/
 history.db
 *.db
 src/database/history.db
-
 .venv312/
+.pytest_cache

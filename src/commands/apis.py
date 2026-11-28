@@ -1,20 +1,20 @@
+"""This module contains the APIs for interacting with the Gemini and Spotify APIs."""
 
-"""
-This module contains the APIs for interacting with the Gemini and Spotify APIs.
-"""
-
+import logging
+import os
 import time
 from functools import lru_cache
 
+import spotipy
+from dotenv import load_dotenv
 from google import genai
 from google.genai.errors import APIError
-from dotenv import load_dotenv
-import os 
-import spotipy
 from spotipy.oauth2 import SpotifyOAuth
 
-load_dotenv()
+from src.commands.errors.err_apis import *
 
+_ = load_dotenv()
+logger = logging.getLogger(__name__)
 
 def ask_gemini(text: str, retries=3):
     api_key = os.getenv("GEMINI_API_KEY")
@@ -27,23 +27,26 @@ def ask_gemini(text: str, retries=3):
                 contents=text,
             )
             return response.text
-        except APIError as e:
-            if e.code == 503 and attempt < retries - 1:
+            
+        except APIError as error:
+            if error.code == 503 and attempt < retries - 1:
                 time.sleep(2 ** attempt)
                 continue
-                
-            print(f"Gemini API error: {e}")
+
+            logger.exception("Gemini API request failed")
             return "Gemini server error"
 
-        except Exception as e:
-            print(f"Unexpected error:{e}")
+        except Exception:
+            error = GeminiError()
+            logger.exception("[%s] %s", error.code, error.user_message)
             return "Gemini server error"
-            
 @lru_cache(maxsize=1)
 def get_spotify_client() -> spotipy.Spotify:
-    return spotipy.Spotify(auth_manager=SpotifyOAuth(
-        client_id=os.getenv("SPOTIPY_CLIENT_ID"),
-        client_secret=os.getenv("SPOTIPY_CLIENT_SECRET"),
-        redirect_uri=os.getenv("SPOTIPY_REDIRECT_URI"),
-        scope="user-modify-playback-state user-read-playback-state",
-    ))
+    return spotipy.Spotify(
+        auth_manager=SpotifyOAuth(
+            client_id=os.getenv("SPOTIPY_CLIENT_ID"),
+            client_secret=os.getenv("SPOTIPY_CLIENT_SECRET"),
+            redirect_uri=os.getenv("SPOTIPY_REDIRECT_URI"),
+            scope="user-modify-playback-state user-read-playback-state",
+        )
+    )
