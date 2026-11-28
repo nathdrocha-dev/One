@@ -10,7 +10,7 @@ from gtts import gTTS
 
 from src.state import state
 
-model = WhisperModel("base.en", device= "cpu", compute_type= "int8")
+model: WhisperModel | None = None
 
 #Função para voz de resposta a comandos
 def speech(text: str):
@@ -52,6 +52,10 @@ def clean_text(text: str) -> str:
     return cleaned
 
 def transcribe_audio(audio):
+    global model
+    if model is None:
+        model = WhisperModel("base.en", device="cpu", compute_type="int8")
+
     prompts = "close, search, start, gemini, up, down, task, create, view"
     segments, _ = model.transcribe(
         audio, 

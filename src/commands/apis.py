@@ -4,6 +4,8 @@ This module contains the APIs for interacting with the Gemini and Spotify APIs.
 """
 
 import time
+from functools import lru_cache
+
 from google import genai
 from google.genai.errors import APIError
 from dotenv import load_dotenv
@@ -37,9 +39,11 @@ def ask_gemini(text: str, retries=3):
             print(f"Unexpected error:{e}")
             return "Gemini server error"
             
-sp = spotipy.Spotify(auth_manager= SpotifyOAuth(
-    client_id= os.getenv("SPOTIPY_CLIENT_ID"),
-    client_secret= os.getenv("SPOTIPY_CLIENT_SECRET"),
-    redirect_uri= os.getenv("SPOTIPY_REDIRECT_URI"),
-    scope= "user-modify-playback-state user-read-playback-state"
-))
+@lru_cache(maxsize=1)
+def get_spotify_client() -> spotipy.Spotify:
+    return spotipy.Spotify(auth_manager=SpotifyOAuth(
+        client_id=os.getenv("SPOTIPY_CLIENT_ID"),
+        client_secret=os.getenv("SPOTIPY_CLIENT_SECRET"),
+        redirect_uri=os.getenv("SPOTIPY_REDIRECT_URI"),
+        scope="user-modify-playback-state user-read-playback-state",
+    ))

@@ -224,16 +224,17 @@ class Actions:
         target = ask_user("What would you like to hear?")
         #Captures the "play music-name" command and searches for the specific song on Spotify
         #You need Spotify for Developers and spotify-launcher.
+        spotify = get_spotify_client()
         try:
             if target:
-                result = sp.search(q=target, limit= 1, type="track")
+                result = spotify.search(q=target, limit= 1, type="track")
 
                 if result:
                     tracks = result.get("tracks", {}).get("items", [])
     
                     if tracks:
                         music_uri = tracks[0]["uri"] #select the first track and your uri
-                        sp.start_playback(uris = [music_uri])
+                        spotify.start_playback(uris = [music_uri])
                         speech(f"Playing {target}.")
                         _ = history_insert(intent, target)
 

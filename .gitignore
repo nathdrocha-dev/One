@@ -9,3 +9,5 @@ env/
 history.db
 *.db
 src/database/history.db
+
+.venv312/

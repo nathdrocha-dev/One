@@ -1,10 +1,15 @@
 gtts
-webrtcvad
+click<8.2
+webrtcvad-wheels==2.0.14.post1
 sounddevice
 numpy
 spotipy
 symspellpy
 jellyfish
-slint
+slint==1.14.1b1
 scikit-learn
 dateparser
+joblib
+google-genai
+python-dotenv
+faster-whisper

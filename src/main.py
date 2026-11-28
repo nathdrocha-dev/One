@@ -1,9 +1,25 @@
 # This is where the connection between `start_listening()` and the interface is made.
 
-from src.audio.listener import *
-import slint
 import os
 import threading
+from typing import Protocol
+
+import slint
+
+from src.audio.listener import *
+
+
+class ListeningWindow(Protocol):
+    assistant_listening: bool
+
+
+def _toggle_listening(event_status: threading.Event, app: ListeningWindow) -> None:
+    if event_status.is_set():
+        event_status.clear()
+    else:
+        event_status.set()
+
+    app.assistant_listening = event_status.is_set()
 
 
 def main():
@@ -17,13 +33,9 @@ def main():
     event_status = threading.Event()
     event_status.clear()
 
-    def switch():
+    def switch() -> None:
         #Is called when the user toggles the program on/off
-        # If event_status is true, the clear() reverts to the default value (false)
-        if event_status.is_set():
-            event_status.clear()
-        else:
-            event_status.set()
+        _toggle_listening(event_status, app)
 
     app.start_program = switch
 

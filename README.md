@@ -1,6 +1,6 @@
 # One
 
-![Python Version](https://img.shields.io/badge/python-3.8%2B-blue)
+![Python Version](https://img.shields.io/badge/python-3.12%2B-blue)
 ![Status](https://img.shields.io/badge/status-active-success)
 
 One is a Python-based voice assistant designed to interpret spoken commands and execute actions on the system. It combines real-time audio processing, speech transcription, intent classification, and a command parser to support practical assistant routines such as opening applications, searching the web, controlling media playback, and managing tasks.
@@ -85,62 +85,62 @@ One/
 
 The project depends on several Python libraries and system tools:
 
-    Python 3.8+
-    sounddevice
-    webrtcvad
-    numpy
-    gTTS
-    faster-whisper
-    spotipy
-    scikit-learn
-    slint
-    symspellpy
-    dotenv
-    google-genai
-    faster-whisper
+    Python 3.12+
+    sounddevice, numpy, webrtcvad-wheels
+    gTTS, faster-whisper
+    spotipy, google-genai, python-dotenv
+    scikit-learn, joblib, symspellpy, dateparser, jellyfish
+    Slint for Python 1.14.1b1
 
 ## Installation
 ### Prerequisites
 
 Before starting, make sure you have:
 
-  - Python 3.12 or newer installed
+  - Python 3.12 or newer installed (Slint for Python requires Python 3.12+)
   - A working microphone
   - A compatible audio backend on the operating system
+  - FFmpeg (including `ffplay`) on `PATH` for audible responses
 
 ### 1- Clone the project
 
   ```bash
- git clone https://github.com/alanmachadozx/One.git
+ git clone https://github.com/one-assist/One.git
  cd One
   ```
 
 ### 2- Create a virtual environment
 
   ```bash
-  python -m venv venv
+  py -3.12 -m venv .venv
   ```
  #### Activate it:
 
-   - On Linux/macOS:
+   - On Windows PowerShell:
      
    ```bash
-   source venv/bin/activate
+   .\.venv\Scripts\Activate.ps1
    ```
-   - On Windows:
+   - On Linux/macOS:
    
    ```bash
-   venv\Scripts\activate
+   source .venv/bin/activate
    ```
 ### 3- Install dependencies
 
    ```bash
-   pip install -r requirements.txt
+   python -m pip install --upgrade pip
+   python -m pip install -r requirements.txt
+   python -m pip check
    ```
+
+`slint==1.14.1b1` is pinned because it is the tested version that compiles the included interface. The Python Slint package is still published as a beta; do not upgrade it without rechecking compilation. `webrtcvad-wheels` supplies the `webrtcvad` import through prebuilt Windows and Linux wheels, so Visual Studio C++ Build Tools are not required for this dependency.
+
+The `click<8.2` constraint matches the version range required by the currently declared gTTS release.
 ### 4- Configure environment variables
     
    ```bash
-   cp .env.example .env
+   Copy-Item .env.example .env
    ```
  #### Then edit .env and add your credentials:
  
@@ -155,3 +155,13 @@ Before starting, make sure you have:
   ```bash
    python -m src.main
   ```
+
+### Validate the installation
+
+   ```bash
+   python -m pip check
+   python diagnostico_slint.py
+   python -m pytest
+   ```
+
+The test suite does not require microphone input, API credentials, or a downloaded Whisper model.

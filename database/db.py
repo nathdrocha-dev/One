@@ -5,6 +5,7 @@ from datetime import datetime
 import queue
 import sqlite3
 import threading
+from pathlib import Path
 from typing import Any
 
 from src.audio.speech import speech
@@ -12,6 +13,7 @@ from src.audio.speech import speech
 class DatabaseManager:
     def __init__(self, path: str) -> None:
         self.path = path
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
         self.requests: queue.Queue[tuple[str, tuple[Any, ...]] | None] = queue.Queue()
         self.results: queue.Queue[Any] = queue.Queue()
         self.thread: threading.Thread = threading.Thread(target=self._run, daemon=True)

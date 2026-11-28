@@ -17,7 +17,7 @@ jobs:
       - name: Python Configure
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.12'
 
       - name: Python Dependency Cache
         uses: actions/cache@v3
@@ -40,9 +40,13 @@ jobs:
           flake8 src/ --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
 
       
+      - name: Compile Slint interface
+        run: |
+          python -c "import slint; slint.load_file('frontend/app-window.slint')"
+
       - name: Run Tests with Pytest
         run: |
-          pytest || exit 0
+          python -m pytest
 
   deploy:
       needs: build-and-test 
