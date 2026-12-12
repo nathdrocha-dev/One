@@ -1,21 +1,19 @@
+import { Theme } from "theme.slint";
 
-// This is the voice orb component that appears in the main window.
+component OrbHalo inherits Rectangle {
+    in property <bool> active;
+    in property <bool> processing;
+    in property <bool> speaking;
+    in property <bool> low-power;
 
-export component VoiceOrb inherits Rectangle {
-    width: 360px;
-    height: 360px;
     background: transparent;
-    callback start_program();
-    in property <bool> ready: false;
-    in property <bool> active: true;
 
-    // External wine halo
     Rectangle {
-        x: 14px;
-        y: 14px;
-        width: 332px;
-        height: 332px;
-        border-radius: 166px;
+        x: root.width * 0.04;
+        y: root.height * 0.04;
+        width: 92%;
+        height: 92%;
+        border-radius: self.width / 2;
 
         background: @radial-gradient(
             circle,
@@ -25,20 +23,23 @@ export component VoiceOrb inherits Rectangle {
             #03080d00 75%
         );
 
-        opacity: root.active
-            ? 0.78 + 0.22 * abs(
-                sin(animation-tick() / 7ms * 1deg)
-            )
-            : 0.5;
+        opacity: root.low-power
+            ? 0.48
+            : root.active
+                ? 0.78 + 0.22 * abs(sin(animation-tick() / 7ms * 1deg))
+                : root.speaking
+                    ? 0.68 + 0.18 * abs(sin(animation-tick() / 9ms * 1deg))
+                    : root.processing
+                        ? 0.58 + 0.12 * abs(sin(animation-tick() / 15ms * 1deg))
+                        : 0.5;
     }
 
-    // Intermediate cyan halo
     Rectangle {
-        x: 48px;
-        y: 48px;
-        width: 264px;
-        height: 264px;
-        border-radius: 132px;
+        x: root.width * 0.13;
+        y: root.height * 0.13;
+        width: 74%;
+        height: 74%;
+        border-radius: self.width / 2;
 
         background: @radial-gradient(
             circle,
@@ -47,223 +48,330 @@ export component VoiceOrb inherits Rectangle {
             #71d9d900 73%
         );
 
-        opacity: root.active
-            ? 0.7 + 0.3 * abs(
-                sin(animation-tick() / 11ms * 1deg)
-            )
-            : 0.45;
+        opacity: root.low-power
+            ? 0.42
+            : root.active
+                ? 0.7 + 0.3 * abs(sin(animation-tick() / 11ms * 1deg))
+                : root.speaking
+                    ? 0.62 + 0.2 * abs(sin(animation-tick() / 13ms * 1deg))
+                    : root.processing
+                        ? 0.52 + 0.12 * abs(sin(animation-tick() / 19ms * 1deg))
+                        : 0.45;
     }
+}
 
-    // Outer orbit
+component OrbOrbit inherits Rectangle {
+    in property <bool> active;
+    in property <bool> processing;
+    in property <bool> speaking;
+    in property <bool> low-power;
+    in property <color> state-color;
+
+    background: transparent;
+
     Rectangle {
-        x: 17px;
-        y: 17px;
-        width: 326px;
-        height: 326px;
-        border-radius: 163px;
+        x: root.width * 0.05;
+        y: root.height * 0.05;
+        width: 90%;
+        height: 90%;
+        border-radius: self.width / 2;
         border-width: 1px;
-        border-color: #a6414147;
+        border-color: root.state-color;
         background: transparent;
 
-        transform-rotation:
-            animation-tick() / 30ms * 1deg;
+        transform-rotation: root.low-power
+            ? 0deg
+            : root.active
+                ? animation-tick() / 30ms * 1deg
+                : root.speaking
+                    ? animation-tick() / 38ms * 1deg
+                    : root.processing
+                        ? animation-tick() / 70ms * 1deg
+                        : 0deg;
 
-        // Red particle
         Rectangle {
             x: -3px;
             y: parent.height / 2 - 3px;
             width: 6px;
             height: 6px;
             border-radius: 3px;
-            background: #a64141;
-
-            drop-shadow-color: #a64141a8;
+            background: root.state-color;
+            drop-shadow-color: root.state-color;
             drop-shadow-blur: 9px;
         }
     }
 
-    // Secondary orbit
     Rectangle {
-        x: 40px;
-        y: 40px;
-        width: 280px;
-        height: 280px;
-        border-radius: 140px;
+        x: root.width * 0.11;
+        y: root.height * 0.11;
+        width: 78%;
+        height: 78%;
+        border-radius: self.width / 2;
         border-width: 1px;
-        border-color: #71d9d936;
+        border-color: Theme.accent-soft;
         background: transparent;
 
-        transform-rotation:
-            animation-tick() / -22ms * 1deg;
+        transform-rotation: root.low-power
+            ? 0deg
+            : root.active
+                ? animation-tick() / -22ms * 1deg
+                : root.speaking
+                    ? animation-tick() / -28ms * 1deg
+                    : root.processing
+                        ? animation-tick() / -52ms * 1deg
+                        : 0deg;
 
-        // Cyan particle
         Rectangle {
             x: parent.width - 3px;
             y: parent.height / 2 - 2px;
             width: 5px;
             height: 5px;
             border-radius: 3px;
-            background: #71d9d9;
-
-            drop-shadow-color: #71d9d9a6;
+            background: Theme.accent;
+            drop-shadow-color: Theme.accent;
             drop-shadow-blur: 10px;
         }
     }
+}
 
-    // 56 radial bars
-    for bar[index] in 56: Rectangle {
-        width: root.width;
-        height: root.height;
+component OrbBars inherits Rectangle {
+    in property <bool> active;
+    in property <bool> processing;
+    in property <bool> speaking;
+    in property <bool> low-power;
+    in property <color> state-color;
+
+    background: transparent;
+
+    for bar[index] in 28: Rectangle {
+        width: 100%;
+        height: 100%;
         background: transparent;
-
-        transform-rotation: index * 6.428deg;
+        transform-rotation: index * (360deg / 28);
 
         Rectangle {
             x: parent.width / 2 - 1px;
-            y: 18px;
+            y: root.height * 0.05;
             width: 2px;
             border-radius: 1px;
 
-            // Each bar has a different phase
-            height: root.active
-                ? 7px + 21px * abs(
-                    sin(
-                        (
-                            animation-tick() / 8ms
-                            + index * 23
-                        ) * 1deg
+            height: root.low-power
+                ? 7px
+                : root.active
+                    ? 7px + 21px * abs(
+                        sin((animation-tick() / 8ms + index * 23) * 1deg)
                     )
-                )
-                : 7px + 7px * abs(
-                    sin(index * 31deg)
-                );
+                    : root.speaking
+                        ? 7px + 17px * abs(
+                            sin((animation-tick() / 10ms + index * 29) * 1deg)
+                        )
+                        : root.processing
+                            ? 7px + 12px * abs(
+                                sin((animation-tick() / 16ms + index * 37) * 1deg)
+                            )
+                            : 7px;
 
             background: index.mod(4) == 0
-                ? #a64141
+                ? root.state-color
                 : index.mod(4) == 2
-                    ? #733d47
-                    : #71d9d9;
+                    ? Theme.warm-soft
+                    : Theme.accent;
 
-            opacity: root.active
-                ? 0.5 + 0.5 * abs(
-                    sin(
-                        (
-                            animation-tick() / 10ms
-                            + index * 19
-                        ) * 1deg
+            opacity: root.low-power
+                ? 0.28
+                : root.active
+                    ? 0.5 + 0.5 * abs(
+                        sin((animation-tick() / 10ms + index * 19) * 1deg)
                     )
-                )
-                : 0.35;
+                    : root.speaking
+                        ? 0.55
+                        : root.processing
+                            ? 0.45
+                            : 0.35;
         }
     }
+}
 
-    // Main shell
+component OrbCore inherits Rectangle {
+    in property <bool> ready;
+    in property <bool> active;
+    in property <bool> processing;
+    in property <bool> speaking;
+    in property <bool> low-power;
+    in property <color> state-color;
+    callback start_program();
+
+    width: 56%;
+    height: self.width;
+    border-radius: self.width / 2;
+    border-width: 1px;
+    border-color: root.state-color;
+
     Rectangle {
-        x: 79px;
-        y: 79px;
-        width: 202px;
-        height: 202px;
-        border-radius: 101px;
+        x: root.width * 0.045;
+        y: root.height * 0.045;
+        width: 91%;
+        height: 91%;
+        border-radius: self.width / 2;
         border-width: 1px;
-        border-color: #71d9d95c;
+        border-color: Theme.warm-soft;
+        background: transparent;
+    }
 
-        // First inner ring
-        Rectangle {
-            x: 9px;
-            y: 9px;
-            width: 184px;
-            height: 184px;
-            border-radius: 92px;
-            border-width: 1px;
-            border-color: #a6414142;
-            background: transparent;
-        }
+    Rectangle {
+        x: root.width * 0.14;
+        y: root.height * 0.14;
+        width: 72%;
+        height: 72%;
+        border-radius: self.width / 2;
+        border-width: 1px;
+        border-color: Theme.accent-soft;
+        background: transparent;
+    }
 
-        // Second inner ring
-        Rectangle {
-            x: 28px;
-            y: 28px;
-            width: 146px;
-            height: 146px;
-            border-radius: 73px;
-            border-width: 1px;
-            border-color: #71d9d92e;
-            background: transparent;
-        }
+    Rectangle {
+        x: root.width * 0.25;
+        y: root.height * 0.25;
+        width: 50%;
+        height: 50%;
+        border-radius: self.width / 2;
+        opacity: root.low-power
+            ? 0.35
+            : root.active
+                ? 0.65 + 0.35 * abs(sin(animation-tick() / 9ms * 1deg))
+                : root.speaking
+                    ? 0.65 + 0.2 * abs(sin(animation-tick() / 11ms * 1deg))
+                    : root.processing
+                        ? 0.55 + 0.15 * abs(sin(animation-tick() / 17ms * 1deg))
+                        : 0.4;
+    }
 
-        // Interior lighting
-        Rectangle {
-            x: 51px;
-            y: 51px;
-            width: 100px;
-            height: 100px;
-            border-radius: 50px;
+    Rectangle {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        width: 33%;
+        height: self.width;
+        border-radius: self.width / 2;
+        border-width: 1px;
+        border-color: root.state-color;
+        drop-shadow-color: root.state-color;
+        drop-shadow-blur: root.active || root.speaking ? 18px : 10px;
 
+        HorizontalLayout {
+            x: root.width * 0.4;
+            y: root.height * 0.52;
+            width: 58%;
+            height: 48%;
+            spacing: 4px;
+            alignment: center;
 
-            opacity: root.active
-                ? 0.65 + 0.35 * abs(
-                    sin(animation-tick() / 9ms * 1deg)
-                )
-                : 0.4;
-        }
+            for wave[index] in 5: Rectangle {
+                width: 3px;
+                border-radius: 2px;
 
-        // Central core
-        Rectangle {
-            x: 68px;
-            y: 68px;
-            width: 66px;
-            height: 66px;
-            border-radius: 33px;
-            border-width: 1px;
-            border-color: #71d9d9a6;           
-
-            drop-shadow-color: #71d9d971;
-            drop-shadow-blur: root.active ? 18px : 10px;
-
-            // Central wavefrom
-            HorizontalLayout {
-                x: 15px;
-                y: 17px;
-                width: 36px;
-                height: 32px;
-                spacing: 4px;
-                alignment: center;
-
-                for wave[index] in 5: Rectangle {
-                    width: 3px;
-                    border-radius: 2px;
-
-                    height: root.active
+                height: root.low-power
+                    ? index == 2 ? 13px : index == 1 || index == 3 ? 9px : 5px
+                    : root.active
                         ? 7px + 22px * abs(
-                            sin(
-                                (
-                                    animation-tick() / 6ms
-                                    + index * 47
-                                ) * 1deg
-                            )
+                            sin((animation-tick() / 6ms + index * 47) * 1deg)
                         )
-                        : index == 2
-                            ? 13px
-                            : index == 1 || index == 3
-                                ? 9px
-                                : 5px;
+                        : root.speaking
+                            ? 7px + 17px * abs(
+                                sin((animation-tick() / 8ms + index * 53) * 1deg)
+                            )
+                            : root.processing
+                                ? 7px + 12px * abs(
+                                    sin((animation-tick() / 14ms + index * 61) * 1deg)
+                                )
+                                : index == 2
+                                    ? 13px
+                                    : index == 1 || index == 3
+                                        ? 9px
+                                        : 5px;
 
-                    background: index == 2
-                        ? #a64141
-                        : #71d9d9;
-                }
+                background: index == 2 ? Theme.warm : Theme.accent;
             }
         }
-    }
 
-    // Program start button
-    TouchArea {
-        mouse-cursor: pointer;
-        clicked => {
-            if (root.ready) {
-                root.start_program();
+        TouchArea {
+            mouse-cursor: pointer;
+            enabled: root.ready;
+            clicked => {
+                if (root.ready) {
+                    root.start_program();
+                }
             }
         }
     }
 }
 
+export component VoiceOrb inherits Rectangle {
+    width: 360px;
+    height: 360px;
+    background: transparent;
+
+    callback start_program();
+    in property <bool> ready: false;
+    in property <bool> active: false;
+    in property <bool> processing: false;
+    in property <bool> speaking: false;
+    in property <bool> sleeping: false;
+    in property <bool> error: false;
+    in property <bool> low-power: false;
+
+    property <color> state-color:
+        root.error
+            ? Theme.error
+            : root.speaking
+                ? Theme.speaking
+                : root.processing
+                    ? Theme.processing
+                    : root.sleeping
+                        ? Theme.sleeping
+                        : Theme.accent;
+
+    OrbHalo {
+        width: 100%;
+        height: 100%;
+        active: root.active;
+        processing: root.processing;
+        speaking: root.speaking;
+        low-power: root.low-power || root.sleeping || root.error;
+    }
+
+    OrbOrbit {
+        width: 100%;
+        height: 100%;
+        active: root.active;
+        processing: root.processing;
+        speaking: root.speaking;
+        low-power: root.low-power || root.sleeping || root.error;
+        state-color: root.state-color;
+    }
+
+    OrbBars {
+        width: 100%;
+        height: 100%;
+        active: root.active;
+        processing: root.processing;
+        speaking: root.speaking;
+        low-power: root.low-power || root.sleeping || root.error;
+        state-color: root.state-color;
+    }
+
+    OrbCore {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        width: 56%;
+        height: self.width;
+        ready: root.ready;
+        active: root.active;
+        processing: root.processing;
+        speaking: root.speaking;
+        low-power: root.low-power || root.sleeping || root.error;
+        state-color: root.state-color;
+        start_program => {
+            root.start_program();
+        }
+    }
+}

@@ -68,6 +68,7 @@ def get_model() -> WhisperModel:
 def speech(text: str):
     """Synthesize and play speech with the bundled Piper voice."""
 
+    state.set_speaking(True)
     PIPER_VOICE_DIR = Path(__file__).resolve().parent / "voices"
     PIPER_MODEL_PATH = PIPER_VOICE_DIR / "en_US-lessac-medium.onnx"
     PIPER_CONFIG_PATH = PIPER_VOICE_DIR / "en_US-lessac-medium.onnx.json"
@@ -76,6 +77,8 @@ def speech(text: str):
 
     if not PIPER_MODEL_PATH.is_file() or not PIPER_CONFIG_PATH.is_file():
         logger.error("Piper voice files are missing from %s", PIPER_VOICE_DIR)
+        state.set_error("Arquivos da voz Piper não encontrados.")
+        state.set_speaking(False)
         return
 
     try:
@@ -100,6 +103,7 @@ def speech(text: str):
         
         if result.returncode != 0:
             logger.error("Piper synthesis failed: %s", result.stderr.strip())
+            state.set_error("Falha ao sintetizar a resposta por voz.")
             return
 
         playback = subprocess.run(
@@ -112,12 +116,15 @@ def speech(text: str):
         
         if playback.returncode != 0:
             logger.error("ffplay failed with exit code %s: %s", playback.returncode, playback.stderr.strip())
+            state.set_error("Falha ao reproduzir a resposta por voz.")
 
     except OSError:
         logger.exception("Unable to synthesize or play Piper speech")
+        state.set_error("Não foi possível reproduzir a resposta por voz.")
 
     finally:
         output_path.unlink(missing_ok=True)
+        state.set_speaking(False)
 
 def clean_text(text: str) -> str:
     cleaned = text.strip()\
@@ -160,11 +167,11 @@ def limited_hear():
             pass
     
     # Set is_processing to False to indicate that the listener is not processing
-    state.is_processing = False
+    state.set_processing(False)
     try:
         yield
     finally:
-        state.is_processing = True
+        state.set_processing(True)
 
 def ask_user(ask: str) -> str:
     speech(ask)

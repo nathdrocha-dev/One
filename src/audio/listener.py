@@ -35,10 +35,10 @@ from src.utils.timing import measure
 logger = logging.getLogger(__name__)
                          
 #By default, the event is false
-def start_listerning(event_status: threading.Event):
+def start_listening(event_status: threading.Event) -> None:
     vad = webrtcvad.Vad(VAD_AGGRESSIVENESS)
     logger.info("Starting audio listener (device=%s, sample_rate=%s)", sd.default.device, SAMPLERATE)
-    state.is_sleeping = False
+    state.set_sleeping(False)
     buffer = []
     is_recording = False
     offtime = 0
@@ -110,7 +110,8 @@ def start_listerning(event_status: threading.Event):
                     logger.debug("Discarded audio because the listener was disabled")
                     continue
 
-                state.is_processing = True
+                state.set_processing(True)
+                state.clear_error()
                 
                 try:
                     with measure("Transcription"):
@@ -119,14 +120,18 @@ def start_listerning(event_status: threading.Event):
                     
                     # execution time info
                     logger.info("Transcription result: %r", text)
+                    state.set_transcript(text or "")
         
                     if text:
+                        state.set_command(text)
                         if text == "sleep":
-                            state.is_sleeping = True
+                            state.set_sleeping(True)
+                            state.set_result("Modo de espera ativado.")
                             speech("One is sleeping.")
     
                         elif text == "wake":
-                            state.is_sleeping = False
+                            state.set_sleeping(False)
+                            state.set_result("Assistente acordado.")
                             speech("One is awake.")
     
                         elif not state.is_sleeping:
@@ -150,9 +155,15 @@ def start_listerning(event_status: threading.Event):
                             if ast_root:
                                 with measure("AST"):
                                     ast_checker(ast_root)
+                                state.set_result("Comando executado.")
+                            else:
+                                state.set_result("Comando não reconhecido.")
+                        else:
+                            state.set_result("Assistente em espera.")
 
                 except Exception:
                     logger.exception("Error during audio processing pipeline")
+                    state.set_error("Falha ao processar o áudio.")
                     speech("An error occurred while processing the audio.")
                     
                 finally:
@@ -161,9 +172,14 @@ def start_listerning(event_status: threading.Event):
                             state.q.get_nowait()  # pick an item from the queue and discard it
                         except queue.Empty:
                             break
-                    state.is_processing = False
+                    state.set_processing(False)
     
     except KeyboardInterrupt:
         speech("Program finished.")
     except Exception:
         logger.exception("Audio listener stopped unexpectedly")
+
+
+def start_listerning(event_status: threading.Event) -> None:
+    """Backward-compatible alias for the correctly named listener entry point."""
+    start_listening(event_status)

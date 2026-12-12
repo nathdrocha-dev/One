@@ -67,7 +67,7 @@ One currently supports a set of practical voice-driven actions:
 One/
 ├── docs/
 ├── database/
-├── front-end/
+├── frontend/
 ├── src/
 │   ├── ast/
 │   ├── audio/
