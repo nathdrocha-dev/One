@@ -141,8 +141,8 @@ def main():
         app.assistant_processing = bool(snapshot["is_processing"])
         app.assistant_speaking = bool(snapshot["is_speaking"])
         app.assistant_sleeping = bool(snapshot["is_sleeping"])
-        app.assistant_error = bool(snapshot["has_error"]) or (
-            model_status_reported and not model_ready
+        app.assistant_error = model_status_reported and (
+            not model_ready or bool(snapshot["has_error"])
         )
         app.assistant_error_message = (
             "Falha ao carregar reconhecimento de voz."

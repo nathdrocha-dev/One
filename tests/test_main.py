@@ -20,6 +20,20 @@ class TestListeningToggle(unittest.TestCase):
 
 
 class TestAssistantStatus(unittest.TestCase):
+    def _snapshot(self, **overrides):
+        snapshot = {
+            "is_processing": False,
+            "is_sleeping": False,
+            "is_speaking": False,
+            "has_error": False,
+            "error_message": "",
+            "last_transcript": "",
+            "last_command": "",
+            "last_result": "",
+        }
+        snapshot.update(overrides)
+        return snapshot
+
     def test_status_follows_state_priority(self):
         snapshot = {
             "is_processing": True,
@@ -73,6 +87,74 @@ class TestAssistantStatus(unittest.TestCase):
                 model_ready=True,
             ),
             "Erro: Falha de teste",
+        )
+
+    def test_model_loading_precedes_error(self):
+        snapshot = self._snapshot(has_error=True, error_message="Falha de voz")
+
+        self.assertEqual(
+            _status_for_state(
+                snapshot,
+                listening=True,
+                model_finished=False,
+                model_ready=False,
+            ),
+            "Carregando reconhecimento de voz...",
+        )
+
+    def test_model_failure_status(self):
+        self.assertEqual(
+            _status_for_state(
+                self._snapshot(),
+                listening=True,
+                model_finished=True,
+                model_ready=False,
+            ),
+            "Falha ao carregar reconhecimento de voz.",
+        )
+
+    def test_error_without_message(self):
+        self.assertEqual(
+            _status_for_state(
+                self._snapshot(has_error=True),
+                listening=True,
+                model_finished=True,
+                model_ready=True,
+            ),
+            "Erro no assistente.",
+        )
+
+    def test_sleeping_status(self):
+        self.assertEqual(
+            _status_for_state(
+                self._snapshot(is_sleeping=True),
+                listening=True,
+                model_finished=True,
+                model_ready=True,
+            ),
+            "Em espera",
+        )
+
+    def test_listening_status(self):
+        self.assertEqual(
+            _status_for_state(
+                self._snapshot(),
+                listening=True,
+                model_finished=True,
+                model_ready=True,
+            ),
+            "Ouvindo...",
+        )
+
+    def test_ready_status(self):
+        self.assertEqual(
+            _status_for_state(
+                self._snapshot(),
+                listening=False,
+                model_finished=True,
+                model_ready=True,
+            ),
+            "Pronto para ouvir",
         )
 
 

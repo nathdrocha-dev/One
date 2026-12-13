@@ -193,13 +193,11 @@ component OrbBars inherits Rectangle {
 }
 
 component OrbCore inherits Rectangle {
-    in property <bool> ready;
     in property <bool> active;
     in property <bool> processing;
     in property <bool> speaking;
     in property <bool> low-power;
     in property <color> state-color;
-    callback start_program();
 
     width: 56%;
     height: self.width;
@@ -258,10 +256,10 @@ component OrbCore inherits Rectangle {
         drop-shadow-blur: root.active || root.speaking ? 18px : 10px;
 
         HorizontalLayout {
-            x: root.width * 0.4;
-            y: root.height * 0.52;
-            width: 58%;
-            height: 48%;
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            width: 70%;
+            height: 55%;
             spacing: 4px;
             alignment: center;
 
@@ -293,15 +291,6 @@ component OrbCore inherits Rectangle {
             }
         }
 
-        TouchArea {
-            mouse-cursor: pointer;
-            enabled: root.ready;
-            clicked => {
-                if (root.ready) {
-                    root.start_program();
-                }
-            }
-        }
     }
 }
 
@@ -318,6 +307,9 @@ export component VoiceOrb inherits Rectangle {
     in property <bool> sleeping: false;
     in property <bool> error: false;
     in property <bool> low-power: false;
+
+    property <bool> reduce-motion:
+        root.low-power || ((root.sleeping || root.error) && !root.speaking && !root.active);
 
     property <color> state-color:
         root.error
@@ -336,7 +328,7 @@ export component VoiceOrb inherits Rectangle {
         active: root.active;
         processing: root.processing;
         speaking: root.speaking;
-        low-power: root.low-power || root.sleeping || root.error;
+        low-power: root.reduce-motion;
     }
 
     OrbOrbit {
@@ -345,7 +337,7 @@ export component VoiceOrb inherits Rectangle {
         active: root.active;
         processing: root.processing;
         speaking: root.speaking;
-        low-power: root.low-power || root.sleeping || root.error;
+        low-power: root.reduce-motion;
         state-color: root.state-color;
     }
 
@@ -355,7 +347,7 @@ export component VoiceOrb inherits Rectangle {
         active: root.active;
         processing: root.processing;
         speaking: root.speaking;
-        low-power: root.low-power || root.sleeping || root.error;
+        low-power: root.reduce-motion;
         state-color: root.state-color;
     }
 
@@ -364,13 +356,19 @@ export component VoiceOrb inherits Rectangle {
         y: (parent.height - self.height) / 2;
         width: 56%;
         height: self.width;
-        ready: root.ready;
         active: root.active;
         processing: root.processing;
         speaking: root.speaking;
-        low-power: root.low-power || root.sleeping || root.error;
+        low-power: root.reduce-motion;
         state-color: root.state-color;
-        start_program => {
+    }
+
+    TouchArea {
+        width: 100%;
+        height: 100%;
+        enabled: root.ready;
+        mouse-cursor: root.ready ? pointer : default;
+        clicked => {
             root.start_program();
         }
     }

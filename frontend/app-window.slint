@@ -140,7 +140,8 @@ export component MainWindow inherits Window {
                 || root.assistant-command != ""
                 || root.assistant-result != "";
             width: min(parent.width - 48px, 720px);
-            height: self.visible ? 72px : 0px;
+            height: self.visible ? 96px : 0px;
+            clip: true;
             border-width: 1px;
             border-color: Theme.panel-border;
             border-radius: 10px;
@@ -152,7 +153,7 @@ export component MainWindow inherits Window {
                 alignment: center;
 
                 Text {
-                    width: 30%;
+                    horizontal-stretch: 1;
                     text: "Transcrição\n" + root.assistant-transcript;
                     color: Theme.text;
                     font-size: 12px;
@@ -160,7 +161,7 @@ export component MainWindow inherits Window {
                 }
 
                 Text {
-                    width: 30%;
+                    horizontal-stretch: 1;
                     text: "Comando\n" + root.assistant-command;
                     color: Theme.text;
                     font-size: 12px;
@@ -168,7 +169,7 @@ export component MainWindow inherits Window {
                 }
 
                 Text {
-                    width: 30%;
+                    horizontal-stretch: 1;
                     text: "Resultado\n" + root.assistant-result;
                     color: Theme.text-muted;
                     font-size: 12px;
