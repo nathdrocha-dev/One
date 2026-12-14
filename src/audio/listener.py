@@ -28,7 +28,7 @@ from src.utils.config import (
     SAMPLERATE,
     VAD_AGGRESSIVENESS,
 )
-from src.utils.state import state
+from src.utils.state import state, voice_result
 from src.utils.timing import measure
 
 
@@ -112,7 +112,6 @@ def start_listening(event_status: threading.Event) -> None:
 
                 state.set_processing(True)
                 state.clear_error()
-                state.set_result("")
                 
                 try:
                     with measure("Transcription"):
@@ -127,20 +126,16 @@ def start_listening(event_status: threading.Event) -> None:
                         state.set_command(text)
                         if text == "sleep":
                             state.set_sleeping(True)
-                            speech("One is sleeping.")
+                            voice_ok = speech("One is sleeping.")
                             state.set_result(
-                                "Modo de espera ativado, mas a voz falhou."
-                                if state.has_error
-                                else "Modo de espera ativado."
+                                voice_result("Modo de espera ativado.", voice_ok)
                             )
     
                         elif text == "wake":
                             state.set_sleeping(False)
-                            speech("One is awake.")
+                            voice_ok = speech("One is awake.")
                             state.set_result(
-                                "Assistente acordado, mas a voz falhou."
-                                if state.has_error
-                                else "Assistente acordado."
+                                voice_result("Assistente acordado.", voice_ok)
                             )
     
                         elif not state.is_sleeping:
@@ -164,17 +159,13 @@ def start_listening(event_status: threading.Event) -> None:
                             if ast_root:
                                 with measure("AST"):
                                     ast_checker(ast_root)
-                                state.set_result(
-                                    "Comando executado, mas a voz falhou."
-                                    if state.has_error
-                                    else "Comando executado."
-                                )
+                                state.set_result("Comando executado.")
                             else:
                                 state.set_result("Comando não reconhecido.")
                         else:
                             state.set_result("Assistente em espera.")
                     else:
-                        state.set_command("")
+                        state.set_result("Nenhuma fala reconhecida.")
 
                 except Exception:
                     logger.exception("Error during audio processing pipeline")

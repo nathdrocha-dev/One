@@ -309,7 +309,7 @@ export component VoiceOrb inherits Rectangle {
     in property <bool> low-power: false;
 
     property <bool> reduce-motion:
-        root.low-power || ((root.sleeping || root.error) && !root.speaking && !root.active);
+        root.low-power || ((root.sleeping || root.error) && !root.speaking);
 
     property <color> state-color:
         root.error

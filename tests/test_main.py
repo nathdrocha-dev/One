@@ -3,6 +3,7 @@ import unittest
 from types import SimpleNamespace
 
 from src.main import _status_for_state, _toggle_listening
+from src.utils.state import voice_result
 
 
 class TestListeningToggle(unittest.TestCase):
@@ -155,6 +156,26 @@ class TestAssistantStatus(unittest.TestCase):
                 model_ready=True,
             ),
             "Pronto para ouvir",
+        )
+
+
+class TestVoiceResult(unittest.TestCase):
+    def test_sleep_success(self):
+        self.assertEqual(
+            voice_result("Modo de espera ativado.", True),
+            "Modo de espera ativado.",
+        )
+
+    def test_wake_success(self):
+        self.assertEqual(
+            voice_result("Assistente acordado.", True),
+            "Assistente acordado.",
+        )
+
+    def test_voice_failure(self):
+        self.assertEqual(
+            voice_result("Modo de espera ativado.", False),
+            "Modo de espera ativado, mas a voz falhou.",
         )
 
 

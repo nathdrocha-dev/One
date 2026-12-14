@@ -65,7 +65,7 @@ def get_model() -> WhisperModel:
     return model
 
 # function to synthesize speech from text and play it using ffplay
-def speech(text: str):
+def speech(text: str) -> bool:
     """Synthesize and play speech with the bundled Piper voice."""
 
     state.set_speaking(True)
@@ -79,7 +79,7 @@ def speech(text: str):
         logger.error("Piper voice files are missing from %s", PIPER_VOICE_DIR)
         state.set_error("Arquivos da voz Piper não encontrados.")
         state.set_speaking(False)
-        return
+        return False
 
     try:
         result = subprocess.run(
@@ -104,7 +104,7 @@ def speech(text: str):
         if result.returncode != 0:
             logger.error("Piper synthesis failed: %s", result.stderr.strip())
             state.set_error("Falha ao sintetizar a resposta por voz.")
-            return
+            return False
 
         playback = subprocess.run(
             ["ffplay", "-nodisp", "-autoexit", str(output_path)],
@@ -117,14 +117,18 @@ def speech(text: str):
         if playback.returncode != 0:
             logger.error("ffplay failed with exit code %s: %s", playback.returncode, playback.stderr.strip())
             state.set_error("Falha ao reproduzir a resposta por voz.")
+            return False
 
     except OSError:
         logger.exception("Unable to synthesize or play Piper speech")
         state.set_error("Não foi possível reproduzir a resposta por voz.")
+        return False
 
     finally:
         output_path.unlink(missing_ok=True)
         state.set_speaking(False)
+
+    return True
 
 def clean_text(text: str) -> str:
     cleaned = text.strip()\

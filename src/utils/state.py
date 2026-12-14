@@ -4,6 +4,13 @@ import queue
 import threading
 
 
+def voice_result(success_text: str, voice_ok: bool) -> str:
+    """Build a result phrase from a successful action and its voice result."""
+    if voice_ok:
+        return success_text
+    return f"{success_text.rstrip('.')}, mas a voz falhou."
+
+
 class AppState:
     def __init__(self) -> None:
         self.q: queue.Queue[object] = queue.Queue()
