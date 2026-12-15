@@ -159,17 +159,21 @@ def start_listening(event_status: threading.Event) -> None:
                             if ast_root:
                                 with measure("AST"):
                                     ast_checker(ast_root)
-                                state.set_result("Comando executado.")
+                                state.set_result(
+                                    voice_result("Comando executado.", not state.has_error)
+                                )
                             else:
                                 state.set_result("Comando não reconhecido.")
                         else:
                             state.set_result("Assistente em espera.")
                     else:
+                        state.set_command("")
                         state.set_result("Nenhuma fala reconhecida.")
 
                 except Exception:
                     logger.exception("Error during audio processing pipeline")
                     state.set_error("Falha ao processar o áudio.")
+                    state.set_result("Falha ao processar o áudio.")
                     speech("An error occurred while processing the audio.")
                     
                 finally:
