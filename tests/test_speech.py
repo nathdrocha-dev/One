@@ -9,6 +9,10 @@ from src.audio import speech
 
 
 class TestSpeech(unittest.TestCase):
+    def tearDown(self):
+        speech.state.clear_error()
+        speech.state.set_speaking(False)
+
     def test_transcription_loads_model_lazily_and_reuses_it(self):
         with (
             patch.object(speech, "model", None),
@@ -77,16 +81,20 @@ class TestSpeech(unittest.TestCase):
         with tempfile.TemporaryDirectory() as working_directory:
             try:
                 os.chdir(working_directory)
-                with patch.object(
-                    speech.subprocess,
-                    "run",
-                    side_effect=[synthesis_result, playback_result],
+                with (
+                    patch.object(
+                        speech.subprocess,
+                        "run",
+                        side_effect=[synthesis_result, playback_result],
+                    ),
+                    patch.object(speech.state, "set_error") as set_error,
                 ):
                     result = speech.speech("Hello")
             finally:
                 os.chdir(original_directory)
 
         self.assertFalse(result)
+        set_error.assert_called_once_with("Falha ao reproduzir a resposta por voz.")
         self.assertFalse(speech.state.is_speaking)
 
     def test_speech_oserror_returns_false(self):
@@ -95,16 +103,22 @@ class TestSpeech(unittest.TestCase):
         with tempfile.TemporaryDirectory() as working_directory:
             try:
                 os.chdir(working_directory)
-                with patch.object(
-                    speech.subprocess,
-                    "run",
-                    side_effect=OSError("process unavailable"),
+                with (
+                    patch.object(
+                        speech.subprocess,
+                        "run",
+                        side_effect=OSError("process unavailable"),
+                    ),
+                    patch.object(speech.state, "set_error") as set_error,
                 ):
                     result = speech.speech("Hello")
             finally:
                 os.chdir(original_directory)
 
         self.assertFalse(result)
+        set_error.assert_called_once_with(
+            "Não foi possível reproduzir a resposta por voz."
+        )
         self.assertFalse(speech.state.is_speaking)
 
 
